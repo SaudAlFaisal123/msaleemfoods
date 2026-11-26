@@ -1,0 +1,42 @@
+:root {
+  --msf-red: #d10a11;
+  --msf-red-dark: #9e050b;
+  --msf-red-glow: rgba(209, 10, 17, 0.32);
+  --msf-yellow: #f6d400;
+  --msf-yellow-bright: #ffe11a;
+  --msf-amber: #ffaa00;
+  --msf-yellow-light: #fff8cc;
+  --msf-yellow-glow: rgba(246, 212, 0, 0.45);
+  --msf-dark: #1c1108;
+  --msf-muted: #5c4716;
+  --msf-glass-bg: rgba(255, 250, 224, 0.8);
+  --msf-glass-border: rgba(246, 212, 0, 0.72);
+  --msf-glass-shadow: 0 20px 48px rgba(158, 5, 11, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  color: var(--msf-dark);
+  background-color: #fff6c2;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-14px) scale(1.04);
+  }
+}

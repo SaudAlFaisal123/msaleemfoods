@@ -1,0 +1,302 @@
+.admin-page {
+  min-height: 100vh;
+  padding-bottom: 56px;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 199, 0, 0.28), transparent 40%),
+    radial-gradient(circle at 92% 85%, rgba(200, 16, 46, 0.2), transparent 45%),
+    linear-gradient(145deg, #fff9e8 0%, #fff1cc 55%, #ffe6eb 100%);
+}
+
+.admin-topbar {
+  background: rgba(200, 16, 46, 0.9);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  color: #ffffff;
+  padding: 16px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid var(--msf-yellow);
+  box-shadow: 0 10px 30px rgba(143, 8, 30, 0.22);
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-topbar h2 {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.45rem;
+}
+
+.admin-topbar span {
+  background: linear-gradient(135deg, var(--msf-yellow-bright), var(--msf-yellow));
+  color: var(--msf-dark);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-left: 10px;
+  box-shadow: 0 3px 12px rgba(255, 199, 0, 0.4);
+}
+
+.btn-logout {
+  background: rgba(255, 246, 207, 0.92);
+  color: var(--msf-red-dark);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+
+.btn-logout:hover {
+  transform: translateY(-1px);
+  background: var(--msf-yellow);
+}
+
+.admin-container {
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  padding: 20px;
+  border-left: 5px solid var(--msf-red);
+  box-shadow: 0 14px 32px rgba(38, 8, 14, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 38px rgba(200, 16, 46, 0.14);
+}
+
+.stat-card.sale-accent {
+  border-left-color: #e0a800;
+  background: rgba(255, 246, 207, 0.82);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--msf-muted);
+  font-weight: 700;
+}
+
+.stat-value {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: var(--msf-red);
+  margin-top: 5px;
+}
+
+.panel-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 16px 38px rgba(38, 8, 14, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  margin-bottom: 26px;
+}
+
+.panel-title {
+  color: var(--msf-red);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  border-bottom: 3px solid var(--msf-yellow);
+  padding-bottom: 6px;
+  display: inline-block;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.form-field label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--msf-dark);
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--msf-dark);
+  border: 1.5px solid rgba(200, 16, 46, 0.2);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--msf-red);
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.14);
+}
+
+.sale-checkbox-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-weight: 700;
+}
+
+.btn-add-food {
+  background: linear-gradient(135deg, var(--msf-red), var(--msf-red-dark));
+  color: #ffffff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: 0 8px 20px rgba(200, 16, 46, 0.28);
+  transition: transform 0.18s ease, filter 0.2s ease;
+}
+
+.btn-add-food:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.food-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.food-table th,
+.food-table td {
+  padding: 12px 12px;
+  border-bottom: 1px solid rgba(200, 16, 46, 0.1);
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.food-table th {
+  background: rgba(255, 224, 102, 0.55);
+  color: var(--msf-dark);
+  font-weight: 800;
+}
+
+.food-table tbody tr:hover {
+  background: rgba(255, 246, 207, 0.45);
+}
+
+.badge-sale {
+  background: linear-gradient(135deg, var(--msf-yellow-bright), var(--msf-yellow));
+  color: var(--msf-dark);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(255, 199, 0, 0.35);
+}
+
+.badge-regular {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #555;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.btn-toggle-sale {
+  background: linear-gradient(135deg, var(--msf-yellow-bright), var(--msf-yellow));
+  color: var(--msf-dark);
+  border: none;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.btn-delete-food {
+  background: rgba(255, 229, 232, 0.85);
+  color: var(--msf-red-dark);
+  border: 1px solid rgba(200, 16, 46, 0.4);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Append to AdminDashboard.css */
+.admin-section-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.admin-sec-btn {
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(209, 10, 17, 0.35);
+  background: rgba(255, 252, 232, 0.85);
+  color: var(--msf-red-dark);
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-sec-btn.active {
+  background: linear-gradient(135deg, var(--msf-red), var(--msf-red-dark));
+  color: var(--msf-yellow);
+  border-color: var(--msf-yellow);
+  box-shadow: 0 8px 20px rgba(209, 10, 17, 0.26);
+}
+
+.badge-paid {
+  background: #d4f7df;
+  color: #0e6b29;
+  border: 1px solid #8ce0a6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.badge-unpaid {
+  background: #ffe0e3;
+  color: #b5060c;
+  border: 1px solid #f59aa3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
