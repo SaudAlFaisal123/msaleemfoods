@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import API from '../../api/axios';
 import NotificationBell from '../Notifications/NotificationBell';
@@ -12,17 +12,29 @@ const ADMIN_CATEGORIES = [
   'Shakes & Juices',
 ];
 
+const INITIAL_STATS = {
+  totalMenuItems: 0,
+  itemsOnSale: 0,
+  totalStudents: 0,
+  totalOrders: 0,
+  totalRevenue: 0,
+  recentOrders: [],
+};
+
+const toArray = (value, nestedKey) => {
+  if (Array.isArray(value)) return value;
+  if (nestedKey && Array.isArray(value?.[nestedKey])) return value[nestedKey];
+  if (Array.isArray(value?.data)) return value.data;
+  if (Array.isArray(value?.foods)) return value.foods;
+  if (Array.isArray(value?.orders)) return value.orders;
+  if (Array.isArray(value?.recentOrders)) return value.recentOrders;
+  return [];
+};
+
 function AdminDashboard() {
   const history = useHistory();
   const [activeSection, setActiveSection] = useState('menu'); // 'menu' | 'orders'
-  const [stats, setStats] = useState({
-    totalMenuItems: 0,
-    itemsOnSale: 0,
-    totalStudents: 0,
-    totalOrders: 0,
-    totalRevenue: 0,
-    recentOrders: [],
-  });
+  const [stats, setStats] = useState(INITIAL_STATS);
   const [foods, setFoods] = useState([]);
 
   // Add item form state
@@ -41,20 +53,44 @@ function AdminDashboard() {
   const [editPaymentMethod, setEditPaymentMethod] = useState('Cash at Counter');
   const [editPaymentStatus, setEditPaymentStatus] = useState('Unpaid');
 
-  const user = JSON.parse(localStorage.getItem('msf_user') || 'null');
+  const storedUserRaw = localStorage.getItem('msf_user');
+  let user = null;
+  try {
+    user = storedUserRaw ? JSON.parse(storedUserRaw) : null;
+  } catch {
+    user = null;
+  }
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
-      const [statsRes, foodsRes] = await Promise.all([
+      const [statsRes, foodsRes] = await Promise.allSettled([
         API.get('/orders/admin/stats'),
         API.get('/foods'),
       ]);
-      setStats(statsRes.data);
-      setFoods(foodsRes.data);
+
+      if (statsRes.status === 'fulfilled') {
+        const rawStats = statsRes.value?.data;
+        if (rawStats && typeof rawStats === 'object' && !Array.isArray(rawStats)) {
+          setStats({
+            totalMenuItems: Number(rawStats.totalMenuItems ?? 0),
+            itemsOnSale: Number(rawStats.itemsOnSale ?? 0),
+            totalStudents: Number(rawStats.totalStudents ?? 0),
+            totalOrders: Number(rawStats.totalOrders ?? 0),
+            totalRevenue: Number(rawStats.totalRevenue ?? 0),
+            recentOrders: toArray(rawStats.recentOrders),
+          });
+        } else {
+          setStats(INITIAL_STATS);
+        }
+      }
+
+      if (foodsRes.status === 'fulfilled') {
+        setFoods(toArray(foodsRes.value?.data, 'foods'));
+      }
     } catch (err) {
       console.error('Admin load error:', err);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -64,14 +100,14 @@ function AdminDashboard() {
     loadDashboard();
     const interval = setInterval(loadDashboard, 10000);
     return () => clearInterval(interval);
-  }, [history]);
+  }, [history, loadDashboard, user?.role]);
 
   const handleSeedMenu = async () => {
     setSeeding(true);
     setMessage('');
     try {
       const res = await API.post('/foods/seed');
-      setMessage(res.data.message);
+      setMessage(res.data?.message || 'Official menu seeded.');
       await loadDashboard();
     } catch (err) {
       setMessage(err.response?.data?.message || 'Failed to seed menu items.');
@@ -129,9 +165,9 @@ function AdminDashboard() {
     loadDashboard();
   };
 
-  // Order section handlers (Toggle Paid/Unpaid, Edit, Delete)
   const handleTogglePaid = async (order) => {
-    const isCurrentlyPaid = order.paymentStatus === 'Paid' || order.paymentStatus === 'Paid Online';
+    const isCurrentlyPaid =
+      order.paymentStatus === 'Paid' || order.paymentStatus === 'Paid Online';
     const nextStatus = isCurrentlyPaid ? 'Unpaid' : 'Paid';
     await API.put(`/orders/${order._id}`, { paymentStatus: nextStatus });
     setMessage(`Receipt #${order.receiptId} marked as ${nextStatus.toUpperCase()}.`);
@@ -168,11 +204,18 @@ function AdminDashboard() {
     history.push('/login');
   };
 
+  const safeFoods = toArray(foods);
+  const safeOrders = toArray(stats?.recentOrders);
+
   return (
     <div className="admin-page">
       <div className="admin-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link to="/admin" className="canteen-brand-link" onClick={() => setActiveSection('menu')}>
+          <Link
+            to="/admin"
+            className="canteen-brand-link"
+            onClick={() => setActiveSection('menu')}
+          >
             <img
               src="/images/logo.jpg"
               alt="M. Saleem Food"
@@ -238,14 +281,14 @@ function AdminDashboard() {
             className={`admin-sec-btn ${activeSection === 'menu' ? 'active' : ''}`}
             onClick={() => setActiveSection('menu')}
           >
-            1. Whole Menu & Sale Management ({foods.length})
+            1. Whole Menu & Sale Management ({safeFoods.length})
           </button>
           <button
             type="button"
             className={`admin-sec-btn ${activeSection === 'orders' ? 'active' : ''}`}
             onClick={() => setActiveSection('orders')}
           >
-            2. Student Orders & Receipts ({stats.recentOrders?.length || 0})
+            2. Student Orders & Receipts ({safeOrders.length})
           </button>
         </div>
 
@@ -340,7 +383,7 @@ function AdminDashboard() {
             </div>
 
             <div className="panel-card">
-              <div className="panel-title">Manage Menu & Sale Items ({foods.length})</div>
+              <div className="panel-title">Manage Menu & Sale Items ({safeFoods.length})</div>
               <div style={{ overflowX: 'auto' }}>
                 <table className="food-table">
                   <thead>
@@ -354,7 +397,7 @@ function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {foods.map((item) => (
+                    {safeFoods.map((item) => (
                       <tr key={item._id}>
                         <td>
                           <strong>{item.name}</strong>
@@ -365,7 +408,9 @@ function AdminDashboard() {
                         </td>
                         <td>
                           Rs. {item.price}
-                          {item.isOnSale && item.salePrice ? ` → Sale: Rs. ${item.salePrice}` : ''}
+                          {item.isOnSale && item.salePrice
+                            ? ` → Sale: Rs. ${item.salePrice}`
+                            : ''}
                         </td>
                         <td>
                           <span className={item.isOnSale ? 'badge-sale' : 'badge-regular'}>
@@ -397,11 +442,11 @@ function AdminDashboard() {
           </>
         )}
 
-        {/* SECTION 2: Student Orders & Receipts (Editable, Removable, Paid/Unpaid) */}
+        {/* SECTION 2: Student Orders & Receipts */}
         {activeSection === 'orders' && (
           <div className="panel-card">
             <div className="panel-title">Student Orders & Receipts Management</div>
-            {stats.recentOrders?.length === 0 ? (
+            {safeOrders.length === 0 ? (
               <p style={{ color: '#666' }}>No student orders placed yet.</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -418,25 +463,33 @@ function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {stats.recentOrders.map((ord) => {
+                    {safeOrders.map((ord) => {
                       const isPaid =
-                        ord.paymentStatus === 'Paid' || ord.paymentStatus === 'Paid Online';
+                        ord.paymentStatus === 'Paid' ||
+                        ord.paymentStatus === 'Paid Online';
                       const isEditing = editingOrderId === ord._id;
+                      const orderItems = toArray(ord.items);
 
                       return (
                         <tr key={ord._id || ord.receiptId}>
                           <td>
                             <strong>{ord.receiptId}</strong>
                             <div style={{ fontSize: '0.75rem', color: '#666' }}>
-                              {new Date(ord.createdAt).toLocaleString()}
+                              {ord.createdAt
+                                ? new Date(ord.createdAt).toLocaleString()
+                                : '—'}
                             </div>
                           </td>
                           <td>
                             <strong>{ord.studentName}</strong>
-                            <div style={{ fontSize: '0.82rem', color: '#555' }}>{ord.enrollment}</div>
+                            <div style={{ fontSize: '0.82rem', color: '#555' }}>
+                              {ord.enrollment}
+                            </div>
                           </td>
                           <td style={{ maxWidth: '220px', fontSize: '0.84rem' }}>
-                            {ord.items?.map((i) => `${i.name} (×${i.quantity})`).join(', ')}
+                            {orderItems
+                              .map((i) => `${i.name} (×${i.quantity})`)
+                              .join(', ')}
                           </td>
                           <td>
                             {isEditing ? (
